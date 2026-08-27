@@ -1,11 +1,26 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- `scripts/check_endpoint_drift.py` — opt-in check of the hand-written endpoint map
+  against a supplied OpenAPI/Swagger document
+
+### Changed
+- README: added a Scope section stating that this server is the read-only, client-side
+  route into Heimdall and is not the integration path used by in-product agents
+- CONTRIBUTING / CLAUDE.md: recorded that the tool surface stays read-only
+
+### Fixed
+- Corrected the tool count from 23 to 26 in the 繁體中文 README, CLAUDE.md, and the
+  0.1.0 changelog entry below (26 tools shipped in 0.1.0; the count was never 23)
+
 ## [0.1.0] - 2026-06-08
 
 ### Added
 - Initial release of Heimdall MCP server
 - Read-only tools for Asgard Heimdall
-- 23 MCP tools across 12 resource types:
+- 26 MCP tools across 12 resource types:
   - Workspace (list, get)
   - Article (list, get, list templates, get template)
   - Avatar (list, get)
