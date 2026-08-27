@@ -32,6 +32,23 @@ See [docs/tools.md](docs/tools.md) for the full public tool reference.
 
 ---
 
+## Scope
+
+This server is the **client-side, read-only** route into Heimdall. You run it inside an MCP host you control, it authenticates as whoever owns the `HEIMDALL_API_TOKEN` you hand it, and it never writes.
+
+It is deliberately *not* the integration path for agents running inside Asgard's own products. Those agents call the Heimdall REST API directly, with a credential the product provisions for them and a tool surface that includes create operations. The two routes overlap on reads by design, and that overlap is not duplication waiting to be collapsed:
+
+| | `mcp-heimdall` | in-product agents |
+|---|---|---|
+| Audience | external MCP clients — Claude Code, Claude Desktop, VS Code, your own host | Asgard's own product surfaces |
+| Credential | a token you supply | a scoped credential the product provisions |
+| Capability | read-only | read plus create |
+| Distribution | versioned releases on PyPI | shipped with the product |
+
+For contributors this has one practical consequence: **keep the tool surface read-only.** Adding write tools here, or mirroring in-product agent behaviour, needs a design discussion first — see [Boundaries](#boundaries).
+
+---
+
 ## Quick Start
 
 ### Install
@@ -288,7 +305,9 @@ Or with a `.env` file:
 - The server exposes read-only MCP tools only.
 - The server operates with the permissions of the configured `HEIMDALL_API_TOKEN`.
 - Heimdall write APIs are intentionally not exposed through this MCP server.
+- The tool surface is an intentional read-only subset of the Heimdall API, not a mirror of it.
 - Public documentation intentionally avoids linking to private backend API documents.
+- The endpoint map in `src/mcp_heimdall/config/settings.py` is hand-written. `scripts/check_endpoint_drift.py` verifies it against an API specification you supply; it is not part of public CI because that specification is not public.
 
 ---
 

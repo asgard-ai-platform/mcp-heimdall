@@ -22,13 +22,30 @@ Asgard AI Platform 開源生態系的一部分。
 
 ## 功能特色
 
-- **23 個 MCP 工具**，涵蓋工作區、文章、頭像、帳戶、應用程式、Blob、內容源、任務、發佈物和主題資源
+- **26 個 MCP 工具**，涵蓋工作區、文章、頭像、帳戶、應用程式、Blob、內容源、任務、發佈物和主題資源
 - **只讀工具介面**，讓 AI assistant 安全存取
 - 透過 `HEIMDALL_API_TOKEN` 進行 **Bearer token 認證**
 - 透過環境變數與 `.env.example` 提供公開安全的設定方式
 - 使用 **stdio transport** 支援本機 MCP client
 
 完整工具清單請見 [docs/tools.md](docs/tools.md)。
+
+---
+
+## 定位
+
+這個 server 是**由 client 端發起、唯讀**的 Heimdall 存取管道：你在自己掌控的 MCP host 內執行它，它以你提供的 `HEIMDALL_API_TOKEN` 的權限呼叫 API，且永不寫入。
+
+它刻意**不是** Asgard 自家產品內部 agent 的整合管道。那些 agent 直接呼叫 Heimdall REST API，使用產品配發的憑證，工具面也包含新建操作。兩條路徑在讀取面重疊是設計使然，這份重疊並不是待收斂的重複實作：
+
+| | `mcp-heimdall` | 產品內 agent |
+|---|---|---|
+| 使用者 | 外部 MCP client —— Claude Code、Claude Desktop、VS Code、自建 host | Asgard 自家產品介面 |
+| 憑證 | 你自己提供的 token | 產品配發的受限憑證 |
+| 能力 | 只讀 | 讀取加新建 |
+| 發佈方式 | PyPI 版本發佈 | 隨產品出貨 |
+
+對貢獻者而言只有一個實務結論：**維持工具面唯讀**。要在這裡加入寫入工具，或把產品內 agent 的行為搬過來，都需要先走設計討論 —— 見[邊界](#邊界)。
 
 ---
 
@@ -300,7 +317,9 @@ uv build
 - 這個 server 只暴露只讀 MCP 工具。
 - server 會以設定的 `HEIMDALL_API_TOKEN` 權限呼叫 Heimdall API。
 - Heimdall 寫入 API 不會透過此 MCP server 暴露。
+- 工具面是 Heimdall API 刻意挑選的唯讀子集，不是它的鏡像。
 - 公開文件刻意不連結私有後端 API 文件。
+- `src/mcp_heimdall/config/settings.py` 的端點對應表為手寫。`scripts/check_endpoint_drift.py` 可對照你自行提供的 API 規格檔驗證它；因為該規格檔非公開，這支腳本不納入公開 CI。
 
 ---
 

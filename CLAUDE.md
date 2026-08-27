@@ -2,6 +2,23 @@
 
 **Heimdall** — Asgard 內容管理平台的 MCP (Model Context Protocol) 伺服器，提供 AI 可呼叫的只讀工具。
 
+## 定位與邊界
+
+這個 repo 是**公開**的：程式碼在 GitHub，套件發佈於 PyPI (`mcp-heimdall`)，並列於 Asgard 開源目錄與官網。任何改動都是對外發佈。
+
+它的服務對象是**外部 MCP client**（Claude Code、Claude Desktop、VS Code 等），憑證由使用者自備，工具面**只讀**。
+
+Asgard 自家產品內部的 agent **不走這條路** —— 那邊直接以產品配發的受限憑證呼叫 Heimdall REST API，工具面含新建操作。兩邊在讀取面重疊是設計使然，**不要**把任一邊當成另一邊的重複實作而「收斂」掉。
+
+因此在這個 repo 工作時：
+
+- **不要**新增寫入（POST / PUT / PATCH / DELETE）工具。唯讀是這個套件對外的安全承諾，寫在 README 的 Boundaries。
+- **不要**把產品內 agent 的業務流程搬進來。這裡只提供資源讀取的原始能力。
+- **不要**連結或引用私有後端 repo、內部票號、非公開 API 文件。README 的 Boundaries 明文如此。
+- 端點對應表（`config/settings.py`）為手寫，會與後端漂移。改動端點後執行：
+  `python3 scripts/check_endpoint_drift.py --openapi <path-to-api-spec.json>`
+  （規格檔非公開，需自備；因此不在公開 CI 內。）
+
 ## 設置
 
 ```bash
@@ -44,7 +61,7 @@ stdio (JSON-RPC 2.0)
 
 ## 工具概覽
 
-23 個 MCP 工具涵蓋 12 個資源類型：
+26 個 MCP 工具涵蓋 12 個資源類型：
 
 - **Workspace**: list, get
 - **Article**: list, get, list_templates, get_template

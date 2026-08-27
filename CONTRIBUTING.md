@@ -2,6 +2,12 @@
 
 Thank you for contributing to mcp-heimdall!
 
+## Before You Start
+
+The tool surface is **read-only by design** and stays that way — see [Scope](README.md#scope)
+and [Boundaries](README.md#boundaries) in the README. Pull requests that add write
+(`POST` / `PUT` / `PATCH` / `DELETE`) tools will be asked for a design discussion first.
+
 ## Setup
 
 ```bash
@@ -62,6 +68,21 @@ uv run python scripts/auth/test_connection.py
 # Run all tool unit tests (no live API needed)
 uv run pytest tests/test_all_tools.py -v
 ```
+
+## Checking For Endpoint Drift
+
+`src/mcp_heimdall/config/settings.py` maps each tool to a hand-written API path, so a
+path that moves or retires upstream only surfaces as a runtime 404 in a user's MCP
+client. If you have an OpenAPI or Swagger document for the Heimdall API, check the map
+against it:
+
+```bash
+python3 scripts/check_endpoint_drift.py --openapi /path/to/spec.json
+```
+
+Every endpoint must exist in the spec and declare `get`; the reverse is not checked,
+because the tool surface is an intentional subset. The spec is not public, so the check
+is opt-in and not part of CI — run it whenever you touch the endpoint map or cut a release.
 
 ## Pull Requests
 
