@@ -10,20 +10,20 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![MCP](https://img.shields.io/badge/MCP-compatible-blue)](https://modelcontextprotocol.io/)
 
-**Heimdall** — Asgard 內容管理平台的 MCP (Model Context Protocol) 伺服器，提供只讀工具。
+**Heimdall** — Asgard 內容管理平台的 MCP (Model Context Protocol) 伺服器，提供唯讀工具。
 
 提供所有主要資源的 `list` 和 `get` 工具：文章、內容源、文章範本、頭像、帳戶、應用程式、任務、任務內容、發佈物、主題和工作區。
 
 [English](README.md)
 
-Asgard AI Platform 開源生態系的一部分。
+[Asgard AI Platform](https://github.com/asgard-ai-platform) 開源生態系的一部分。
 
 ---
 
 ## 功能特色
 
-- **23 個 MCP 工具**，涵蓋工作區、文章、頭像、帳戶、應用程式、Blob、內容源、任務、發佈物和主題資源
-- **只讀工具介面**，讓 AI assistant 安全存取
+- **26 個 MCP 工具**，涵蓋工作區、文章、頭像、帳戶、應用程式、Blob、內容源、任務、發佈物和主題資源
+- **唯讀工具介面**，讓 AI assistant 安全存取
 - 透過 `HEIMDALL_API_TOKEN` 進行 **Bearer token 認證**
 - 透過環境變數與 `.env.example` 提供公開安全的設定方式
 - 使用 **stdio transport** 支援本機 MCP client
@@ -40,10 +40,10 @@ Asgard AI Platform 開源生態系的一部分。
 pip install mcp-heimdall
 ```
 
-也可以用 `uvx` 直接執行：
+不全域安裝，直接用 `uvx` 執行：
 
 ```bash
-uvx mcp-heimdall
+uvx --from mcp-heimdall mcp-heimdall
 ```
 
 本機開發：
@@ -54,29 +54,31 @@ cd mcp-heimdall
 uv sync
 ```
 
-### 設定
+設定 API token：
 
 ```bash
-cp .env.example .env
-# 編輯 .env — 設定 token。除非需要覆寫，否則 base URL 可省略：
-#   HEIMDALL_API_TOKEN=<your bearer token>
-#   HEIMDALL_API_BASE_URL=<API base URL override>
+export HEIMDALL_API_TOKEN=your_bearer_token_here
 ```
+
+本機開發時，請將 `.env.example` 複製為 `.env` 並設定 `HEIMDALL_API_TOKEN`。除非需要覆寫，否則 `HEIMDALL_API_BASE_URL` 可省略。
 
 詳細說明請見 [docs/configuration.md](docs/configuration.md)。
 
-### 執行
+### 搭配 Claude Code 使用
+
+安裝套件並設定環境變數後，新增 stdio MCP server：
 
 ```bash
-uv run mcp-heimdall
+claude mcp add --transport stdio heimdall -- mcp-heimdall
 ```
 
-或明確指定：
+本機 checkout：
+
 ```bash
-uv run python -m mcp_heimdall.server
+claude mcp add --transport stdio heimdall -- uv --directory /path/to/mcp-heimdall run mcp-heimdall
 ```
 
-### 搭配 Claude Desktop
+### 搭配 Claude Desktop 使用
 
 套件安裝 / `uvx` 範例：
 
@@ -94,7 +96,7 @@ uv run python -m mcp_heimdall.server
 }
 ```
 
-本機 checkout 範例：
+本機 checkout 請在儲存庫目錄下透過 `uv` 執行：
 
 ```json
 {
@@ -112,19 +114,7 @@ uv run python -m mcp_heimdall.server
 
 更多範例請見 [examples/](examples/)。
 
-### 搭配 Claude Code
-
-安裝套件並設定環境變數後，新增 stdio MCP server：
-
-```bash
-claude mcp add heimdall -- mcp-heimdall
-```
-
-本機 checkout：
-
-```bash
-claude mcp add heimdall -- uv --directory /path/to/mcp-heimdall run mcp-heimdall
-```
+---
 
 ---
 
@@ -155,7 +145,7 @@ uv build
 
 ---
 
-## 工具清單（26 個）
+## 工具（26）
 
 所有工作區範圍的工具都需要 `workspace_id` 參數。  
 使用 `list_workspaces` 先發現可用的工作區 ID。
@@ -297,7 +287,7 @@ uv build
 
 ## 邊界
 
-- 這個 server 只暴露只讀 MCP 工具。
+- 這個 server 只暴露唯讀 MCP 工具。
 - server 會以設定的 `HEIMDALL_API_TOKEN` 權限呼叫 Heimdall API。
 - Heimdall 寫入 API 不會透過此 MCP server 暴露。
 - 公開文件刻意不連結私有後端 API 文件。
